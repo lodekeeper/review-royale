@@ -268,6 +268,30 @@ test.describe('Achievement Catalog (M11)', () => {
 });
 
 test.describe('Visual Elements', () => {
+  test('profile shows progress to next level', async ({ page }) => {
+    await page.goto(`${BASE_URL}/sigp/lighthouse`);
+    await page.waitForSelector('.leaderboard-row', { timeout: 10000 });
+
+    // Open profile
+    await page.locator('.leaderboard-row').first().click();
+    await page.waitForSelector('#profile-view:not(.hidden)', { timeout: 5000 });
+
+    // Wait for level progress to be populated
+    await page.waitForFunction(() => {
+      const el = document.getElementById('profile-level-progress-label');
+      return el && el.textContent && el.textContent.length > 0;
+    }, { timeout: 5000 });
+
+    await expect(page.locator('#profile-level-progress')).toBeVisible();
+    await expect(page.locator('#profile-level-progress-label')).toContainText('XP to Level');
+
+    const width = await page.locator('#profile-level-progress-fill').evaluate(el => parseFloat((el as HTMLElement).style.width));
+    expect(width).toBeGreaterThan(0);
+    expect(width).toBeLessThanOrEqual(100);
+
+    await page.screenshot({ path: `screenshots/profile-level-progress-${test.info().project.name}.png` });
+  });
+
   test('level badges have correct colors', async ({ page }) => {
     await page.goto(`${BASE_URL}/sigp/lighthouse`);
     await page.waitForSelector('.leaderboard-row', { timeout: 10000 });
