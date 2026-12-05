@@ -289,6 +289,15 @@ test.describe('Visual Elements', () => {
     expect(width).toBeGreaterThan(0);
     expect(width).toBeLessThanOrEqual(100);
 
+    // Bar and labels must describe the same thing: progress within the current level
+    const parseXp = (s: string) => parseInt((s.match(/[\d,.\s]*\d/)?.[0] || '').replace(/\D/g, ''), 10);
+    const [earned, needed] = ((await page.locator('#profile-level-progress-xp').textContent()) || '')
+      .split('/')
+      .map(parseXp);
+    const remaining = parseXp((await page.locator('#profile-level-progress-label').textContent()) || '');
+    expect(earned + remaining).toBe(needed);
+    expect(width).toBeCloseTo(Math.max((earned / needed) * 100, 2), 0);
+
     await page.screenshot({ path: `screenshots/profile-level-progress-${test.info().project.name}.png` });
   });
 
